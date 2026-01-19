@@ -1,0 +1,18 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated docs
+docs/
+
+# Receipts (input data)
+receipts/
+
+# OS junk
+.DS_Store
+
+# Secrets
+.env
