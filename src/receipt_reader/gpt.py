@@ -1,6 +1,35 @@
+"""OpenAI client utilities for extracting receipt information using an LLM."""
+
 # gpt.py
 import json
 from openai import OpenAI
+
+
+def sanitize_amount(amount):
+    """Normalize the extracted amount value.
+
+    Removes a leading '$' symbol if present and converts the value to float.
+
+    Args:
+        amount: The amount value returned by the language model. Usually a string.
+
+    Returns:
+        A float if conversion succeeds, otherwise None.
+    """
+    if amount is None:
+        return None
+
+    # Convert non-strings (e.g., numbers) to string safely
+    s = str(amount).strip()
+
+    # Remove a dollar sign if present anywhere
+    s = s.replace("$", "").strip()
+
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
 
 client = OpenAI()
 
@@ -8,6 +37,18 @@ CATEGORIES = ["Meals", "Transport", "Lodging", "Office Supplies",
 "Entertainment", "Other"]
 
 def extract_receipt_info(image_b64):
+    """Extract structured receipt information from a base64-encoded image.
+
+    The function sends the receipt image to a large language model and
+    extracts the date, total amount, vendor name, and category.
+
+    Args:
+        image_b64: Base64-encoded receipt image.
+
+    Returns:
+        A dictionary containing extracted receipt fields:
+        date, amount, vendor, and category.
+    """
     prompt = f"""
 You are an information extraction system.
 Extract ONLY the following fields from the receipt image:
@@ -42,5 +83,8 @@ The output must be valid JSON.
             }
         ]
     )
-    return json.loads(response.choices[0].message.content)
+    data = json.loads(response.choices[0].message.content)
+    data["amount"] = sanitize_amount(data.get("amount"))
+    return data
+
 
