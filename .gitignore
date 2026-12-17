@@ -16,3 +16,5 @@ receipts/
 
 # Secrets
 .env
+.env.*
+.ruff_cache/
